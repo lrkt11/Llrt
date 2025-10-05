@@ -1,0 +1,112 @@
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Crear ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "BelixHub"
+ScreenGui.Parent = playerGui
+
+-- Crear Frame principal
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 200, 0, 160)
+Frame.Position = UDim2.new(0.4, 0, 0.4, 0)
+Frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Frame.BorderSizePixel = 0
+Frame.Active = true
+Frame.Draggable = true
+Frame.Parent = ScreenGui
+
+-- Crear Título
+local Title = Instance.new("TextLabel")
+Title.Text = "Belix Hub"
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+Title.Parent = Frame
+
+-- Variable para guardar posición
+local savedPosition = nil
+
+-- Funciones
+local function guardarPosicion()
+	local char = player.Character or player.CharacterAdded:Wait()
+	local root = char:WaitForChild("HumanoidRootPart")
+	savedPosition = root.Position
+	game.StarterGui:SetCore("SendNotification", {
+		Title = "Belix Hub";
+		Text = "Ubicación guardada ✔️";
+		Duration = 2;
+	})
+end
+
+local function teletransportar()
+	local char = player.Character or player.CharacterAdded:Wait()
+	local root = char:WaitForChild("HumanoidRootPart")
+	if savedPosition then
+		root.CFrame = CFrame.new(savedPosition)
+		game.StarterGui:SetCore("SendNotification", {
+			Title = "Belix Hub";
+			Text = "Teletransportado ✔️";
+			Duration = 2;
+		})
+	else
+		game.StarterGui:SetCore("SendNotification", {
+			Title = "Belix Hub";
+			Text = "No hay posición guardada ❌";
+			Duration = 2;
+		})
+	end
+end
+
+local function traspasarPared()
+	local char = player.Character or player.CharacterAdded:Wait()
+	local root = char:WaitForChild("HumanoidRootPart")
+
+	for _, part in pairs(char:GetDescendants()) do
+		if part:IsA("BasePart") then
+			part.CanCollide = false
+		end
+	end
+
+	game.StarterGui:SetCore("SendNotification", {
+		Title = "Belix Hub";
+		Text = "Modo traspaso activado 🌀";
+		Duration = 2;
+	})
+
+	wait(3)
+
+	for _, part in pairs(char:GetDescendants()) do
+		if part:IsA("BasePart") then
+			part.CanCollide = true
+		end
+	end
+
+	game.StarterGui:SetCore("SendNotification", {
+		Title = "Belix Hub";
+		Text = "Modo traspaso desactivado ⚡";
+		Duration = 2;
+	})
+end
+
+-- Crear botones
+local opciones = {
+	{Texto = "TP", Funcion = guardarPosicion},
+	{Texto = "TP2", Funcion = teletransportar},
+	{Texto = "TRAS", Funcion = traspasarPared}
+}
+
+for i, info in ipairs(opciones) do
+	local boton = Instance.new("TextButton")
+	boton.Size = UDim2.new(0.8, 0, 0, 30)
+	boton.Position = UDim2.new(0.1, 0, 0, 35 * i + 5)
+	boton.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+	boton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	boton.Font = Enum.Font.GothamBold
+	boton.TextSize = 16
+	boton.Text = info.Texto
+	boton.Parent = Frame
+	boton.MouseButton1Click:Connect(info.Funcion)
+end
